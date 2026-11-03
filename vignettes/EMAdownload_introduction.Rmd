@@ -1,5 +1,5 @@
 ---
-title: "EMAdownload_introduction"
+title: "Introduction to EMAdownload"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Introduction to EMAdownload}

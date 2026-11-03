@@ -11,7 +11,8 @@ join_event_fish(
   tsn = NA,
   gear = c("CAN", "Nor264"),
   trawl_method = "S",
-  force_download = FALSE
+  force_download = FALSE,
+  legacy_names = FALSE
 )
 }
 \arguments{
@@ -32,6 +33,8 @@ may be a survey to go to the "Chukchi", but if some stations occurred in the Nor
 See look up table for full explanation of category. Default to "S" or surface tow.}
 
 \item{force_download}{forces a redownload of data directly from AKFINs API rather than using a cached version of the data. This argument will force a re-download of all data not just event or catch}
+
+\item{legacy_names}{default FALSE, if TRUE returns legacy column names to make downstream code back compatible for EMAdownload v0.1.0}
 }
 \value{
 Returns a data frame of event information with specimen data (lengths, weights, special samples taken)

@@ -60,7 +60,7 @@
     }, error = function(e) return(NULL))
 
     #Determine if update is needed: cases where needed true force download,
-    has_cache <- file.exists(cache.file)
+    has_cache <- file.exists(cache_file)
     # if there's no cached file or if the server etag is null
     # the || means or until a condition is met
     needs_update <- force_download || !has_cache

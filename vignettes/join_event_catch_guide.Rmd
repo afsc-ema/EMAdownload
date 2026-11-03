@@ -1,5 +1,5 @@
 ---
-title: "Join Event Catch Examples"
+title: "Guide to join_event_catch"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Guide to join_event_catch}
