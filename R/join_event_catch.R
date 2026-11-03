@@ -20,45 +20,54 @@
 #' @param trawl_method Optional filter for trawl or tow method (i.e. surface, midwater, oblique, live box (surface trawl with a live box), fishing power comparison, or diel tows)
 #' See look up table for full explanation of category. Default to "S" or surface tow.
 #' @param force_download forces a redownload of data directly from AKFINs API rather than using a cached version of the data. This argument will force a re-download of all data not just event or catch
+#' @param legacy_names default FALSE, if TRUE returns legacy column names to make downstream code back compatible for EMAdownload v0.1.0
+#'
 #' @returns Returns a data frame of event information with catch data
 #' @export
-#' @examples df <- join_event_catch(start_year=2003,end_year=2024,
+#' @examples
+#' \dontrun{df <- join_event_catch(start_year=2003,end_year=2024,
 #' survey_region=c("SEBS","NBS"),tsn=c(161980,934083),lhs=c("J","A0"),catch0=TRUE)
+#' }
 
 join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, tsn=NA,lhs=NA,
-                             gear= c("CAN","Nor264"), trawl_method="S", catch0=FALSE, force_download = FALSE) {
+                             gear= c("CAN","Nor264"), trawl_method="S", catch0=FALSE, force_download = FALSE,
+                             legacy_names = FALSE) {
 
   # other inputs needed for testing
   # gear <- c("CAN", "NETS156", "Nor264"); trawl_method <- NA; start_year <- 2003;
   # end_year <- 3000; tsn <- NA; lhs <- NA; catch0 = FALSE; trawl_method <- "S"; survey_region <- NA
   # tsn <- 161975; catch0 <- TRUE
 
-  # download tables from AKFIN
-  evnt <- get_ema_event(force_download) |>
+  #### Taxonomy table download & check ####
+  taxa <- get_ema_taxonomy(force_download, legacy_names) |>
+    dplyr::rename(taxa_notes = notes)
+  # option tsn filter - only allows tsns present in taxa table
+  if(all(tsn %in% unique(taxa$species_tsn))){
+    tsn_vec <- c(tsn)
+  } else {
+    stop("Invalid tsn number")
+  }
+
+  #### Event table download & checks ####
+  evnt <- get_ema_event(force_download, legacy_names) |>
     ## Filter out aborted and unsatisfactory tows.
     dplyr::filter (!gear_performance %in% c("A","U")) |>
     dplyr::rename(event_notes = notes)
-  cth <- get_ema_catch(force_download) |>
-    dplyr::rename(catch_notes = notes)
-  taxa <- get_ema_taxonomy(force_download) |>
-    dplyr::rename(taxa_notes = notes)
-  event_parameters <- get_ema_event_parameters(force_download)
-
-
-  # gear filter - only allow gears present in cth table
-  if(all(gear %in% unique(cth$gear))){
-    gear_vec <- c(gear)
-  } else {
-    stop("Gear type must be CAN, MAR, NETS156, Nor264")
-  }
-
+  ## Checks ##
   # option trawl method/tow type
   if(all(trawl_method %in% unique(evnt$tow_type))) {
     trawl_vec <- c(trawl_method)
   } else {
     stop("Trawl method must be O, V, S, M, L, D, FP, B. See EMA look up tables for tow type descriptions")
   }
-
+  # error message if start year not within range
+  if(start_year < 2002 | start_year > max(evnt$sample_year)) {
+    stop("Start year not within acceptable range, try 2002 - present")
+  }
+  # error message if end year not within range
+  if(end_year < 2002) {
+    stop("End year not within acceptable range, try 2002 - present")
+  }
   # Optional survey region filter - defaults to survey_region = NA
   # this is a way of dealing with the "NA" in region column that get generated when we created region in the ema_event pull
   # these four lines can be removed if the lat/lon information gets fixed at those four stations
@@ -77,17 +86,31 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   #   survey_region <- c(unique(event$region)) |> stats::na.omit()
   # }
 
-
-  # error message if start year not within range
-  if(start_year < 2002 | start_year > max(evnt$sample_year)) {
-    stop("Start year not within acceptable range, try 2002 - present")
+  #### Catch table download & checks ####
+  cth <- get_ema_catch(force_download, legacy_names) |>
+    dplyr::rename(catch_notes = notes)
+  # gear filter - only allow gears present in cth table
+  if(all(gear %in% unique(cth$gear))){
+    gear_vec <- c(gear)
+  } else {
+    stop("Gear type must be CAN, MAR, NETS156, Nor264")
   }
-    # error message if end year not within range
-  if(end_year < 2002) {
-    stop("End year not within acceptable range, try 2002 - present")
+  # ie not necessarily in the fish table (for a given gear/tow type) but it is in the taxa table
+  if(all(tsn %in% unique(taxa$species_tsn))){
+    tsn_vec <- c(tsn)
+  } else {
+    if(is.na(tsn)) {
+      tsn_vec <- c(unique(cth$species_tsn))
+    } else {
+      stop("Invalid tsn number")
+    }
   }
 
+  #### Event parameters download ####
+  event_parameters <- get_ema_event_parameters(force_download, legacy_names)
 
+
+  #### Setting up joining functions ####
   # optional tsn filter
   if(all(is.na(tsn))) {
     cth2 <-cth |>
@@ -101,7 +124,8 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                                      any(!is.na(lhs)) ~ lhs_code %in% lhs))
   }
 
-# set up the catch0 ifelse statement
+  #### Catch 0 ifelse ####
+  # set up the catch0 ifelse statement
   if(catch0 == FALSE){
   # join into one data frame
     data <- evnt |>
@@ -127,7 +151,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                   large_marine_ecosystem, region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
                   gear_out_time, gear_out_latitude, gear_out_longitude, haulback_time, haulback_latitude, haulback_longitude,
                   effort, effort_units, tow_duration,
-                  species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight, event_notes, catch_notes)
+                  species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight_g, event_notes, catch_notes)
 
   print(paste("Last AKFIN catch table upload date", unique(cth$akfin_load_date)))
 
@@ -182,18 +206,29 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                                                                "species_tsn","common_name","scientific_name",
                                                                "lhs_code"))|>
       dplyr::mutate(total_catch_number = ifelse(is.na(total_catch_number),0,total_catch_number),
-                    total_catch_weight = ifelse(is.na(total_catch_weight),0,total_catch_weight),
+                    total_catch_weight_g = ifelse(is.na(total_catch_weight_g),0,total_catch_weight_g),
                     cpue_num= total_catch_number/effort,
-                    cpue_weight = total_catch_weight/effort) |>
+                    cpue_weight = total_catch_weight_g/effort) |>
     # make the output data frame match the non catch 0 dataframe
       dplyr::select(sample_year, cruise_id, event_code, station_id, master_station_name, gear, gear_performance, tow_type, nbs_strata, oceanographic_domain,
                     large_marine_ecosystem, region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
                     gear_out_time, gear_out_latitude, gear_out_longitude, haulback_time, haulback_latitude, haulback_longitude,
                     effort, effort_units, tow_duration,
-                    species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight, event_notes, catch_notes)
+                    species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight_g, event_notes, catch_notes)
 
     print(paste("Last AKFIN catch table upload date", unique(cth$akfin_load_date)))
   }
+
+  #### Legacy names change ####
+  # change column names if legacy names == TRUE
+  if(isTRUE(legacy_names)) {
+    name_map <- .ema_legacy_names$join_event_fish
+    if(!is.null(name_map)) {
+      data <- dplyr::rename(data, dplyr::any_of(name_map))
+    }
+  }
+  message("Legacy column names depreciated in v.0.2.0. Code breaking column name updates to include units have been made.
+          To revert to legacy names, use argument legacy_names = TRUE")
 
 
   return(data)
