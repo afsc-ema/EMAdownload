@@ -78,7 +78,7 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
   }
 
   ### Fish table download & checks ####
-  fsh <- get_ema_fish(force_download, legacy_names) |>
+  fsh <- get_ema_fish(force_download, legacy_names = FALSE) |>
     dplyr::rename(specimen_notes = notes)
   # gear filter - only allow gears present in fish table
   if(all(gear %in% unique(fsh$gear))){
