@@ -1,8 +1,10 @@
-# Join Event Catch Examples
+# Guide to join_event_catch
 
 ``` r
 
 library(EMAdownload)
+#> EMAdownload 0.2.0: Column names have been updated with units
+#> Use `legacy_names = TRUE` in download/join functions if running legacy scripts.
 # source("../R/join_event_catch.R")
 # source("../R/get_ema_catch.R")
 # source("../R/get_ema_event.R")
@@ -26,7 +28,8 @@ df <- join_event_catch(start_year = 2003, # Defaults to 2003 if no argument ente
                        lhs = "A0",
                        gear = c("CAN","Nor264"), # There are no NETS156 or MAR surface trawls.
                        trawl_method = c("S"),
-                       catch0 = FALSE)
+                       catch0 = FALSE,
+                       legacy_names = FALSE)
 
 nrow(df); head(df)
 ```
@@ -42,7 +45,8 @@ df <- join_event_catch(start_year = 2003, # Defaults to 2003 if no argument ente
                        lhs = "J",
                        gear = c("CAN"), # There are no Nor264 surface trawls in NBS.
                        trawl_method = c("S"),
-                       catch0 = TRUE)
+                       catch0 = TRUE,
+                       legacy_names = FALSE)
 
 nrow(df); head(df)
 ```
@@ -58,7 +62,8 @@ df <- join_event_catch(start_year = 2008, # Defaults to 2003 if no argument ente
                        lhs = "A0",
                        gear = c("CAN","NETS156","Nor264","MAR"), 
                        trawl_method = c("M","O"),
-                       catch0 = TRUE)
+                       catch0 = TRUE,
+                       legacy_names = FALSE)
 
 nrow(df); head(df)
 ```

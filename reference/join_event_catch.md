@@ -18,7 +18,8 @@ join_event_catch(
   gear = c("CAN", "Nor264"),
   trawl_method = "S",
   catch0 = FALSE,
-  force_download = FALSE
+  force_download = FALSE,
+  legacy_names = FALSE
 )
 ```
 
@@ -86,6 +87,11 @@ join_event_catch(
   a cached version of the data. This argument will force a re-download
   of all data not just event or catch
 
+- legacy_names:
+
+  default FALSE, if TRUE returns legacy column names to make downstream
+  code back compatible for EMAdownload v0.1.0
+
 ## Value
 
 Returns a data frame of event information with catch data
@@ -93,15 +99,7 @@ Returns a data frame of event information with catch data
 ## Examples
 
 ``` r
-df <- join_event_catch(start_year=2003,end_year=2024,
+if (FALSE) df <- join_event_catch(start_year=2003,end_year=2024,
 survey_region=c("SEBS","NBS"),tsn=c(161980,934083),lhs=c("J","A0"),catch0=TRUE)
-#> Checking AKFIN for updates to event...
-#> Downloading event data...
-#> Checking AKFIN for updates to catch...
-#> Downloading catch data...
-#> Checking AKFIN for updates to taxonomy...
-#> Downloading taxonomy data...
-#> Checking AKFIN for updates to event_parameters...
-#> Downloading event_parameters data...
-#> [1] "Last AKFIN catch table upload date 2026-04-06T14:13:41Z"
+ # \dontrun{}
 ```

@@ -2,6 +2,9 @@
 
 ### All vignettes
 
-- [EMA lookup tables](EMA-lookup-tables.md):
-- [EMAdownload_introduction](EMAdownload_introduction.md):
-- [Join Event Catch Examples](join_event_catch_guide.md):
+- [EMA lookup
+  tables](https://afsc-ema.github.io/EMAdownload/articles/EMA-lookup-tables.md):
+- [Introduction to
+  EMAdownload](https://afsc-ema.github.io/EMAdownload/articles/EMAdownload_introduction.md):
+- [Guide to
+  join_event_catch](https://afsc-ema.github.io/EMAdownload/articles/join_event_catch_guide.md):

@@ -23,7 +23,8 @@ join_event_fish(
   tsn = NA,
   gear = c("CAN", "Nor264"),
   trawl_method = "S",
-  force_download = FALSE
+  force_download = FALSE,
+  legacy_names = FALSE
 )
 ```
 
@@ -73,6 +74,11 @@ join_event_fish(
   forces a redownload of data directly from AKFINs API rather than using
   a cached version of the data. This argument will force a re-download
   of all data not just event or catch
+
+- legacy_names:
+
+  default FALSE, if TRUE returns legacy column names to make downstream
+  code back compatible for EMAdownload v0.1.0
 
 ## Value
 
