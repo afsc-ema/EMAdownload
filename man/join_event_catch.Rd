@@ -13,7 +13,8 @@ join_event_catch(
   gear = c("CAN", "Nor264"),
   trawl_method = "S",
   catch0 = FALSE,
-  force_download = FALSE
+  force_download = FALSE,
+  legacy_names = FALSE
 )
 }
 \arguments{
@@ -41,6 +42,8 @@ See look up table for full explanation of category. Default to "S" or surface to
 Defaults to false if no argument entered. However, when catch0 == FALSE it will give you any events where NOTHING was caught in the net}
 
 \item{force_download}{forces a redownload of data directly from AKFINs API rather than using a cached version of the data. This argument will force a re-download of all data not just event or catch}
+
+\item{legacy_names}{default FALSE, if TRUE returns legacy column names to make downstream code back compatible for EMAdownload v0.1.0}
 }
 \value{
 Returns a data frame of event information with catch data
@@ -51,6 +54,7 @@ It includes parameters to control start and end year, gear type, survey region, 
 lhs code (life history stage), and whether or not to calculate catch0 (true/false)
 }
 \examples{
-df <- join_event_catch(start_year=2003,end_year=2024,
+\dontrun{df <- join_event_catch(start_year=2003,end_year=2024,
 survey_region=c("SEBS","NBS"),tsn=c(161980,934083),lhs=c("J","A0"),catch0=TRUE)
+}
 }

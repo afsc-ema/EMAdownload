@@ -17,5 +17,6 @@ utils::globalVariables(c(
   "caloric_number", "isotope_number", "stomach_number", "barcode",
   "fat_meter", "akfin_load_date", "master_station_name", "notes.x",
   "event.notes", "where", "haul_date","event_notes", "catch_notes",
-  "specimen_notes"
+  "specimen_notes", "total_catch_weight_g", "length_mm", "weight_g",
+  "gonad_weigh_g"
 ))

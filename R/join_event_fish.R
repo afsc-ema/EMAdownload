@@ -22,55 +22,17 @@
 #' @param trawl_method Optional filter for trawl or tow method (i.e. surface, midwater, oblique, live box (surface trawl with a live box), fishing power comparison, or diel tows)
 #' See look up table for full explanation of category. Default to "S" or surface tow.
 #' @param force_download forces a redownload of data directly from AKFINs API rather than using a cached version of the data. This argument will force a re-download of all data not just event or catch
+#' @param legacy_names default FALSE, if TRUE returns legacy column names to make downstream code back compatible for EMAdownload v0.1.0
 #'
 #' @returns Returns a data frame of event information with specimen data (lengths, weights, special samples taken)
 #'
 #' @export
 
 join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, tsn=NA,
-                             gear=c("CAN", "Nor264"), trawl_method = "S", force_download = FALSE)  {
+                             gear=c("CAN", "Nor264"), trawl_method = "S", force_download = FALSE,
+                            legacy_names = FALSE)  {
 
-
-  # download tables from AKFIN
-  evnt <- get_ema_event(force_download) |> # tolower done in get_ema_event, same with adding region
-    dplyr::filter(!(gear_performance %in% c("A", "U"))) |>
-    dplyr::rename(event_notes = notes)
-  fsh <- get_ema_fish(force_download) |>
-    dplyr::rename(specimen_notes = notes)
-  taxa <- get_ema_taxonomy(force_download) |>
-    dplyr::rename(taxa_notes = notes)
-  event_parameters <- get_ema_event_parameters(force_download)
-
-
-### go through basic checks ###
-  # gear filter - only allow gears present in catch table
-  if(all(gear %in% unique(fsh$gear))){
-    gear_vec <- c(gear)
-  } else {
-    stop("Gear type must be CAN, MAR, NETS156, Nor264")
-  }
-
-  # option trawl method/tow type
-  if(all(trawl_method %in% unique(evnt$tow_type))) {
-    trawl_vec <- c(trawl_method)
-  } else {
-    stop("Trawl method must be O, V, S, M, L, D, FP, B. See EMA look up tables for tow type descriptions")
-  }
-
-  # option tsn filter - only allows tsns present in taxa table
-  # ie not necessarily in the fish table (for a given gear/tow type) but it is in the taxa table
-  if(all(tsn %in% unique(taxa$species_tsn))){
-    tsn_vec <- c(tsn)
-  } else {
-    if(is.na(tsn)) {
-      tsn_vec <- c(unique(fsh$species_tsn))
-      } else {
-        stop("Invalid tsn number")
-      }
-    }
-
-
-
+  #### Argument Basic checks ####
   # error message if start year not within range
   if(start_year < 2003) {
     stop("Start year not within acceptable range, try 2003 - present")
@@ -80,6 +42,28 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
     stop("End year not within acceptable range, try 2003 - present")
   }
 
+  #### Basic checks alongside relevant table download ####
+  # check that any tsn used above is in the get_ema_taxonomy before trying to pull the catch/fish data
+  taxa <- get_ema_taxonomy(force_download, legacy_names) |>
+    dplyr::rename(taxa_notes = notes)
+  # option tsn filter - only allows tsns present in taxa table
+  # ie not necessarily in the fish table (for a given gear/tow type) but it is in the taxa table
+  if(all(tsn %in% unique(taxa$species_tsn))){
+    tsn_vec <- c(tsn)
+  } else {
+    stop("Invalid tsn number")
+  }
+
+  #### Event table download & checks ####
+  evnt <- get_ema_event(force_download, legacy_names) |> # tolower done in get_ema_event, same with adding region
+    dplyr::filter(!(gear_performance %in% c("A", "U"))) |>
+    dplyr::rename(event_notes = notes)
+  # option trawl method/tow type
+  if(all(trawl_method %in% unique(evnt$tow_type))) {
+    trawl_vec <- c(trawl_method)
+  } else {
+    stop("Trawl method must be O, V, S, M, L, D, FP, B. See EMA look up tables for tow type descriptions")
+  }
   # Optional survey region filter - defaults to survey_region = NA
   # this is a way of dealing with the "NA" in region column that get generated when we created region above
   # these four lines can be removed if the lat/lon information gets fixed at those four stations
@@ -93,6 +77,15 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
     }
   }
 
+  ### Fish table download & checks ####
+  fsh <- get_ema_fish(force_download, legacy_names = FALSE) |>
+    dplyr::rename(specimen_notes = notes)
+  # gear filter - only allow gears present in fish table
+  if(all(gear %in% unique(fsh$gear))){
+    gear_vec <- c(gear)
+  } else {
+    stop("Gear type must be CAN, MAR, NETS156, Nor264")
+  }
   # optional tsn filter
   if(anyNA(tsn_vec)) {
     fish2 <- fsh |>
@@ -101,7 +94,22 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
     fish2 <- fsh |>
       dplyr::inner_join(taxa |> dplyr::filter(species_tsn %in% tsn_vec), by="species_tsn")
   }
+  # optional tsn check
+  if(all(tsn %in% unique(taxa$species_tsn))){
+    tsn_vec <- c(tsn)
+  } else {
+    if(is.na(tsn)) {
+      tsn_vec <- c(unique(fsh$species_tsn))
+    } else {
+      stop("Invalid tsn number")
+    }
+  }
 
+
+  ### Event parameters download ###
+  event_parameters <- get_ema_event_parameters(force_download, legacy_names)
+
+  #### Joining functions ####
   # join into one data frame
   data <- evnt |>
     dplyr::filter(sample_year >= start_year &
@@ -119,11 +127,21 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
     dplyr::select(sample_year, haul_date, cruise_id, event_code, station_id, gear, gear_performance, tow_type,
                   nbs_strata, master_station_name, oceanographic_domain, large_marine_ecosystem, region, eq_latitude, eq_longitude,
                   species_tsn, common_name, scientific_name, lhs_code, salmon_maturity, sex,
-                  length, length_type, weight, scale_card_number, scale_card_position, otolith_number,
-                  stomach_flag, genetic_number, genetic_flag, fish_number,
-                  scale_position_pref_code, gonad_weight, caloric_number, isotope_number, stomach_number, barcode,
-                  fat_meter, event_notes, specimen_notes)
+                  length_mm, length_type, weight_g, scale_card_number, scale_card_position, otolith_number,
+                  stomach_flag, genetic_number, genetic_flag, scale_position_pref_code, gonad_weight_g, caloric_number, isotope_number,
+                  stomach_number, barcode, fat_meter, event_notes, specimen_notes)
 
+  ### Check for legacy names ###
+  if(isTRUE(legacy_names)) {
+    name_map <- .ema_legacy_names$join_event_fish
+    if(!is.null(name_map)) {
+      data <- dplyr::rename(data, dplyr::any_of(name_map))
+    }
+  }
+  message("Legacy column names depreciated in v.0.2.0. Code breaking column name updates to include units have been made.
+          To revert to legacy names, use argument legacy_names = TRUE")
   print(paste("Last AKFIN fish table upload date", unique(fsh$akfin_load_date)))
+
+
   return(data)
 }
