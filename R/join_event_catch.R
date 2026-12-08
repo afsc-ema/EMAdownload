@@ -222,7 +222,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   #### Legacy names change ####
   # change column names if legacy names == TRUE
   if(isTRUE(legacy_names)) {
-    name_map <- .ema_legacy_names$join_event_fish
+    name_map <- .ema_legacy_names$join_event_catch
     if(!is.null(name_map)) {
       data <- dplyr::rename(data, dplyr::any_of(name_map))
     }
