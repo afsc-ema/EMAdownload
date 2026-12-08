@@ -39,7 +39,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   # tsn <- 161975; catch0 <- TRUE
 
   #### Taxonomy table download & check ####
-  taxa <- get_ema_taxonomy(force_download, legacy_names) |>
+  taxa <- get_ema_taxonomy(force_download, legacy_names ) |>
     dplyr::rename(taxa_notes = notes)
   # option tsn filter - only allows tsns present in taxa table
   if(all(tsn %in% unique(taxa$species_tsn))){
@@ -87,7 +87,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   # }
 
   #### Catch table download & checks ####
-  cth <- get_ema_catch(force_download, legacy_names) |>
+  cth <- get_ema_catch(force_download, legacy_names = FALSE) |>
     dplyr::rename(catch_notes = notes)
   # gear filter - only allow gears present in cth table
   if(all(gear %in% unique(cth$gear))){
