@@ -128,9 +128,8 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
                   nbs_strata, master_station_name, oceanographic_domain, large_marine_ecosystem, region, eq_latitude, eq_longitude,
                   species_tsn, common_name, scientific_name, lhs_code, salmon_maturity, sex,
                   length_mm, length_type, weight_g, scale_card_number, scale_card_position, otolith_number,
-                  stomach_flag, genetic_number, genetic_flag,
-                  scale_position_pref_code, gonad_weight_g, caloric_number, isotope_number, stomach_number, barcode,
-                  fat_meter, event_notes, specimen_notes)
+                  stomach_flag, genetic_number, genetic_flag, scale_position_pref_code, gonad_weight_g, caloric_number, isotope_number,
+                  stomach_number, barcode, fat_meter, event_notes, specimen_notes)
 
   ### Check for legacy names ###
   if(isTRUE(legacy_names)) {
