@@ -10,7 +10,7 @@ file 2026-12-21 and full load date of EMA data to AKFIN was
 To install the package, please run the line below. This package is
 currently under development to improve functionality, please update
 frequently and/or review the
-[changelog](https://github.com/afsc-ema/EMAdownload/commits/v0.1.0).
+[changelog](https://afsc-ema.github.io/EMAdownload/news/index.html).
 
 ``` r
 
@@ -106,7 +106,8 @@ If you use the package to access the data for a publication or report,
 please cite:
 
 Domke L (2026). *EMAdownload: Queries AKFIN APIs containing EMA data and
-formats data export*. R package version 0.1.0.
+formats data export*. R package version 0.2.0,
+<https://github.com/afsc-ema/EMAdownload>.
 
 ## Disclaimer
 
