@@ -7,7 +7,9 @@ on:
   workflow_dispatch: # Allows manual runs from the Actions tab
 
 permissions:
+  # allows github actions to write contents & pull requests
   contents: write
+  pull-requests: write
 
 jobs:
   render-readme:
@@ -35,9 +37,11 @@ jobs:
         run: |
           Rscript -e "devtools::load_all(); rmarkdown::render('README.Rmd', output_format = 'github_document')"
 
-      - name: Commit and push updated README.md
-        run: |
-          git config --local user.name "github-actions[bot]"
-          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git diff --staged --quiet || (git commit -m "Auto-update README load date" && git push)
+      - name: Create Pull Request for README update
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "Auto-update README load date"
+          branch: auto/update-readme-load-date
+          title: "Auto-update README load date"
+          body: "Automated update of `akfin_load_date` from the AKFIN API."
+          delete-branch: true
