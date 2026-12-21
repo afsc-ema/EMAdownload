@@ -8,11 +8,13 @@
 ## Citation
 
 Domke L (2026). *EMAdownload: Queries AKFIN APIs containing EMA data and
-formats data export*. R package version 0.1.0.
+formats data export*. R package version 0.2.0,
+<https://github.com/afsc-ema/EMAdownload>.
 
     @Manual{,
-      title = {EMAdownload: Queries AKFIN APIs containing EMA data and formats data export},
+      title = {{EMAdownload}: Queries AKFIN APIs containing EMA data and formats data export},
       author = {Lia Domke},
       year = {2026},
-      note = {R package version 0.1.0},
+      note = {R package version 0.2.0},
+      url = {https://github.com/afsc-ema/EMAdownload},
     }
