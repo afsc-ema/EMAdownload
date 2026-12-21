@@ -1,6 +1,9 @@
 # EMAdownload
 
-Note: last full load date of EMA data to AKFIN was 2026-04-06T14:13:41Z
+Note: Akfin load date in the readme file only updates each time the
+readme is rendered. This could be out of date. Last render of the readme
+file 2026-12-21 and full load date of EMA data to AKFIN was
+2026-12-07T11:23:51Z
 
 ## Package Installation Instructions:
 
@@ -102,8 +105,8 @@ survey PIs and biologists for collecting and curating data.
 If you use the package to access the data for a publication or report,
 please cite:
 
-Lia D (????). *EMAdownload: Queries AKFIN APIs containing EMA data and
-formats data export for analysis*. R package version 0.1.0.
+Domke L (2026). *EMAdownload: Queries AKFIN APIs containing EMA data and
+formats data export*. R package version 0.1.0.
 
 ## Disclaimer
 
