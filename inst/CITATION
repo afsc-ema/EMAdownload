@@ -1,7 +1,15 @@
+year <- sub("-.*", "", meta$Date)
+if (is.na(year) || !nzchar(year)) {
+  year <- format(Sys.Date(), "%Y")
+}
+
+note <- sprintf("R package version %s", meta$Version)
+
 bibentry(
-bibtype = "Manual",
-  title = "EMAdownload: Queries AKFIN APIs containing EMA data and formats data export",
-  author = person("Lia", "Domke", email = "lia.domke@noaa.gov", role = c("aut", "cre")),
-  year = "2026",
-  note = "R package version 0.1.0"
+  bibtype = "Manual",
+  title   = "{EMAdownload}: Queries AKFIN APIs containing EMA data and formats data export",
+  author  = person("Lia", "Domke"),
+  year    = year,
+  note    = note,
+  url     = "https://github.com/afsc-ema/EMAdownload"
 )
