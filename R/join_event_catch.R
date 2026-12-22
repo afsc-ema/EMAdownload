@@ -148,7 +148,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                                         ifelse(tow_type %in% c("O"),
                                                difftime(gear_out_time, gear_in_time, units = "mins"), NA))) |>
       dplyr::select(sample_year, cruise_id, event_code, station_id, master_station_name, gear, gear_performance, tow_type, nbs_strata, oceanographic_domain,
-                  large_marine_ecosystem, region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
+                  large_marine_ecosystem, region, bsierp_region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
                   gear_out_time, gear_out_latitude, gear_out_longitude, haulback_time, haulback_latitude, haulback_longitude,
                   effort, effort_units, tow_duration,
                   species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight_g, event_notes, catch_notes)
@@ -211,7 +211,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                     cpue_weight = total_catch_weight_g/effort) |>
     # make the output data frame match the non catch 0 dataframe
       dplyr::select(sample_year, cruise_id, event_code, station_id, master_station_name, gear, gear_performance, tow_type, nbs_strata, oceanographic_domain,
-                    large_marine_ecosystem, region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
+                    large_marine_ecosystem, region, bsierp_region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
                     gear_out_time, gear_out_latitude, gear_out_longitude, haulback_time, haulback_latitude, haulback_longitude,
                     effort, effort_units, tow_duration,
                     species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight_g, event_notes, catch_notes)
