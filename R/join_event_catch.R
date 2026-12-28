@@ -36,16 +36,22 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   # other inputs needed for testing
   # gear <- c("CAN", "NETS156", "Nor264"); trawl_method <- NA; start_year <- 2003;
   # end_year <- 3000; tsn <- NA; lhs <- NA; catch0 = FALSE; trawl_method <- "S"; survey_region <- NA
-  # tsn <- 161975; catch0 <- TRUE
+  # tsn <- 161975; catch0 <- TRUE; legacy_names = FALSE; force_download = FALSE
+  # devtools::load_all()
+  # library(tidyverse)
 
   #### Taxonomy table download & check ####
   taxa <- get_ema_taxonomy(force_download, legacy_names ) |>
     dplyr::rename(taxa_notes = notes)
   # option tsn filter - only allows tsns present in taxa table
-  if(all(tsn %in% unique(taxa$species_tsn))){
-    tsn_vec <- c(tsn)
-  } else {
-    stop("Invalid tsn number")
+  if(is.na(tsn)){
+    # do nothing if the tsn is NA
+  }else {
+    if(all(tsn %in% unique(taxa$species_tsn))){
+      tsn_vec <- c(tsn)
+    } else {
+      stop("Invalid tsn number")
+    }
   }
 
   #### Event table download & checks ####
@@ -113,10 +119,10 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   #### Setting up joining functions ####
   # optional tsn filter
   if(all(is.na(tsn))) {
-    cth2 <-cth |>
+    cth2 <- cth |>
       dplyr::left_join(taxa, by="species_tsn")
   } else {
-    cth2 <-cth |>
+    cth2 <- cth |>
       # inner join with the species tsn from the fxn argument
       dplyr::inner_join(taxa |> dplyr::filter(species_tsn %in% tsn), by="species_tsn") |>
       # LHS filter code next to TSN filter code
@@ -134,7 +140,15 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
              & gear %in% gear_vec
              & tow_type %in% trawl_vec
              & region %in% survey_vec) |>
-      dplyr::select(-akfin_load_date) |>
+      # selecting for all columns instead of against akfin load date
+      dplyr::select(c(station_id, event_code, gear, gear_description, large_marine_ecosystem, sample_year,
+                      cruise_id, vessel_code, station_number, tow_type, gear_performance, haul_date,
+                      eq_time, haulback_time, eq_latitude, eq_longitude, haulback_latitude, haulback_longitude, horizontal_spread_estimate,
+                      vertical_spread_estimate, avg_horizontal_net_opening_m, avg_vertical_net_opening_m,
+                      mwo_m, bottom_depth_start_m, gear_in_time, gear_in_latitude, gear_in_longitude, event_notes,
+                      gear_depth_m, gear_out_time, gear_out_latitude, gear_out_longitude, bottom_depth_end_m,
+                      region)) |>
+    # dplyr::select(-akfin_load_date) |>
     # note keeping this a left_join event to catch means that there are about ~11 water hauls (or satisfactory hauls)
     # that legit got ZERO things in the net.
       dplyr::left_join(cth2, by=c("station_id"="station_id", "event_code"="event_code", "gear"="gear")) |>
@@ -147,18 +161,18 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                                         difftime(haulback_time, eq_time, units = "mins"),
                                         ifelse(tow_type %in% c("O"),
                                                difftime(gear_out_time, gear_in_time, units = "mins"), NA))) |>
-      dplyr::select(sample_year, cruise_id, event_code, station_id, master_station_name, gear, gear_performance, tow_type, nbs_strata, oceanographic_domain,
+      dplyr::select(c(sample_year, cruise_id, event_code, station_id, master_station_name, gear, gear_performance, tow_type, nbs_strata, oceanographic_domain,
                   large_marine_ecosystem, region, bsierp_region, haul_date, eq_time, eq_latitude, eq_longitude, gear_in_time, gear_in_latitude, gear_in_longitude,
                   gear_out_time, gear_out_latitude, gear_out_longitude, haulback_time, haulback_latitude, haulback_longitude,
                   effort, effort_units, tow_duration,
-                  species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight_g, event_notes, catch_notes)
+                  species_tsn, common_name, scientific_name, lhs_code, total_catch_number, total_catch_weight_g, event_notes, catch_notes))
 
   print(paste("Last AKFIN catch table upload date", unique(cth$akfin_load_date)))
 
   # Begin catch 0 calculation
   } else { # stops the function if there are no tsn included
     if(any(is.na(tsn))) {
-      stop("catch0 cannot be TRUE when tsn=NA. This will produce a data frame of up to 8,667,792 rows.")
+      stop("catch0 cannot be TRUE when tsn=NA. This will produce a data frame of over 8 million rows")
     }
     #same event code as above to get sampling events
     event2 <- evnt |>
@@ -175,7 +189,15 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
                       difftime(haulback_time, eq_time, units = "mins"),
                       ifelse(tow_type %in% c("O"),
                              difftime(gear_out_time, gear_in_time, units = "mins"), NA))) %>%
-      dplyr::select(-akfin_load_date)
+      # selecting for all columns instead of against akfin load date
+      dplyr::select(c(station_id, event_code, gear, gear_description, large_marine_ecosystem, sample_year,
+                      cruise_id, vessel_code, station_number, tow_type, gear_performance, haul_date,
+                      eq_time, haulback_time, eq_latitude, eq_longitude, haulback_latitude, haulback_longitude, horizontal_spread_estimate,
+                      vertical_spread_estimate, avg_horizontal_net_opening_m, avg_vertical_net_opening_m, tow_duration,
+                      mwo_m, bottom_depth_start_m, gear_in_time, gear_in_latitude, gear_in_longitude, event_notes,
+                      gear_depth_m, gear_out_time, gear_out_latitude, gear_out_longitude, bottom_depth_end_m,
+                      region))
+      #dplyr::select(-akfin_load_date)
 
 
     # Creates a unique list of species_tsn's plus LHS_Codes
@@ -185,7 +207,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
     zero_grid <- tidyr::expand_grid(subset(event2, select=c("station_id","event_code","gear")), cth_unique)
 
     # Take the zero grid of tsn and lhs and join in event information (filtered above)
-    zero_event_join <- dplyr::left_join(zero_grid, subset(event2, select=c("station_id", "event_code", "gear",
+    zero_event_join <- dplyr::left_join(zero_grid, subset(event2, select = c("station_id", "event_code", "gear",
                                                                          "cruise_id","sample_year", "large_marine_ecosystem",
                                                                          "tow_type","gear_performance","region", "haul_date",
                                                                          "eq_time", "eq_latitude","eq_longitude", "gear_in_time",

@@ -46,13 +46,21 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
   # check that any tsn used above is in the get_ema_taxonomy before trying to pull the catch/fish data
   taxa <- get_ema_taxonomy(force_download, legacy_names) |>
     dplyr::rename(taxa_notes = notes)
-  # option tsn filter - only allows tsns present in taxa table
-  # ie not necessarily in the fish table (for a given gear/tow type) but it is in the taxa table
+  # tsn filter check
+  # this looks like its done twice (here and below after the fish table is pulled)
+  # but we do that to 1. check that the tsn is either an NA or in the taxa list before we pull the fish data
+  # then below we create a vector of tsn if there's none listed in fxn argument
   if(all(tsn %in% unique(taxa$species_tsn))){
-    tsn_vec <- c(tsn)
+    # do nothing if tsn is in list
   } else {
-    stop("Invalid tsn number")
+    if(is.na(tsn)) {
+      # do nothing if tsn is NA
+    } else {
+      stop("Invalid tsn number, not in taxonomy LUT")
+    }
   }
+
+
 
   #### Event table download & checks ####
   evnt <- get_ema_event(force_download, legacy_names) |> # tolower done in get_ema_event, same with adding region
@@ -86,15 +94,9 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
   } else {
     stop("Gear type must be CAN, MAR, NETS156, Nor264")
   }
-  # optional tsn filter
-  if(anyNA(tsn_vec)) {
-    fish2 <- fsh |>
-      dplyr::left_join(taxa, by="species_tsn")
-  } else {
-    fish2 <- fsh |>
-      dplyr::inner_join(taxa |> dplyr::filter(species_tsn %in% tsn_vec), by="species_tsn")
-  }
-  # optional tsn check
+  # join in/filter tsn in fxn argument
+  # make sure tsn are in taxa:
+  #  here we also create vectors if the tsn is NA
   if(all(tsn %in% unique(taxa$species_tsn))){
     tsn_vec <- c(tsn)
   } else {
@@ -110,6 +112,15 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
   event_parameters <- get_ema_event_parameters(force_download, legacy_names)
 
   #### Joining functions ####
+  # optional tsn join
+  if(anyNA(tsn_vec)) {
+    fish2 <- fsh |>
+      dplyr::left_join(taxa, by="species_tsn")
+  } else {
+    fish2 <- fsh |>
+      dplyr::inner_join(taxa |> dplyr::filter(species_tsn %in% tsn_vec), by="species_tsn")
+  }
+
   # join into one data frame
   data <- evnt |>
     dplyr::filter(sample_year >= start_year &

@@ -12,7 +12,7 @@ are operational, with CTD and other oceanographic data to follow.
 
 Note: Akfin load date in the readme file only updates each time the
 readme is rendered. This could be out of date. Last render of the readme
-file 2026-12-21 and full load date of EMA data to AKFIN was
+file 2026-12-28 and full load date of EMA data to AKFIN was
 2026-12-07T11:23:51Z
 
 ## Package Installation Instructions:
