@@ -41,7 +41,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   # library(tidyverse)
 
   #### Taxonomy table download & check ####
-  taxa <- get_ema_taxonomy(force_download, legacy_names ) |>
+  taxa <- get_ema_taxonomy(force_download, legacy_names = FALSE) |>
     dplyr::rename(taxa_notes = notes)
   # option tsn filter - only allows tsns present in taxa table
   if(is.na(tsn)){
@@ -55,7 +55,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   }
 
   #### Event table download & checks ####
-  evnt <- get_ema_event(force_download, legacy_names) |>
+  evnt <- get_ema_event(force_download, legacy_names = FALSE) |>
     ## Filter out aborted and unsatisfactory tows.
     dplyr::filter (!gear_performance %in% c("A","U")) |>
     dplyr::rename(event_notes = notes)
@@ -113,7 +113,7 @@ join_event_catch <- function(start_year=2003, end_year=3000, survey_region=NA, t
   }
 
   #### Event parameters download ####
-  event_parameters <- get_ema_event_parameters(force_download, legacy_names)
+  event_parameters <- get_ema_event_parameters(force_download, legacy_names = FALSE)
 
 
   #### Setting up joining functions ####

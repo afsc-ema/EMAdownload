@@ -44,7 +44,7 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
 
   #### Basic checks alongside relevant table download ####
   # check that any tsn used above is in the get_ema_taxonomy before trying to pull the catch/fish data
-  taxa <- get_ema_taxonomy(force_download, legacy_names) |>
+  taxa <- get_ema_taxonomy(force_download, legacy_names = FALSE) |>
     dplyr::rename(taxa_notes = notes)
   # tsn filter check
   # this looks like its done twice (here and below after the fish table is pulled)
@@ -63,7 +63,7 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
 
 
   #### Event table download & checks ####
-  evnt <- get_ema_event(force_download, legacy_names) |> # tolower done in get_ema_event, same with adding region
+  evnt <- get_ema_event(force_download, legacy_names = FALSE) |> # tolower done in get_ema_event, same with adding region
     dplyr::filter(!(gear_performance %in% c("A", "U"))) |>
     dplyr::rename(event_notes = notes)
   # option trawl method/tow type
@@ -109,7 +109,7 @@ join_event_fish <- function(start_year=2003, end_year=3000, survey_region=NA, ts
 
 
   ### Event parameters download ###
-  event_parameters <- get_ema_event_parameters(force_download, legacy_names)
+  event_parameters <- get_ema_event_parameters(force_download, legacy_names = FALSE)
 
   #### Joining functions ####
   # optional tsn join
